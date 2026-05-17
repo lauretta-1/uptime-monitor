@@ -52,9 +52,6 @@ MAIL_PASSWORD=your_password
 MAIL_FROM_ADDRESS="noreply@yourdomain.com"
 MAIL_FROM_NAME="Uptime Monitor"
 
-# Alert recipient — all down/recovery emails go here
-NOTIFICATION_EMAIL=alerts@yourdomain.com
-
 # Queue (database driver is pre-configured)
 QUEUE_CONNECTION=database
 ```

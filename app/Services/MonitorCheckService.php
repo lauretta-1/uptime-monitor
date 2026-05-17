@@ -3,15 +3,13 @@
 namespace App\Services;
 
 use App\Enums\MonitorStatus;
-use App\Mail\SiteDownMail;
-use App\Mail\SiteUpMail;
 use App\Models\CheckResult;
 use App\Models\Monitor;
+use App\Notifications\SiteDownNotification;
+use App\Notifications\SiteUpNotification;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class MonitorCheckService
 {
@@ -63,7 +61,7 @@ class MonitorCheckService
             ]);
 
             if ($previousStatus === MonitorStatus::Down) {
-                $this->sendNotification($monitor, new SiteUpMail($monitor));
+                $monitor->user->notify(new SiteUpNotification($monitor));
             }
 
             return;
@@ -79,19 +77,9 @@ class MonitorCheckService
         ]);
 
         if ($reachedThreshold && $previousStatus !== MonitorStatus::Down) {
-            $this->sendNotification($monitor, new SiteDownMail($monitor));
+            $monitor->user->notify(new SiteDownNotification($monitor));
         }
     }
 
-    private function sendNotification(Monitor $monitor, object $mailable): void
-    {
-        $email = $monitor->user?->email ?? config('uptime.notification_email');
 
-        if (blank($email)) {
-            Log::warning('Uptime monitor: no recipient email configured for alert — skipping alert.');
-            return;
-        }
-
-        Mail::to($email)->send($mailable);
-    }
 }
